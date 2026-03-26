@@ -1,6 +1,7 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 module Lib
@@ -11,6 +12,7 @@ where
 import qualified Codec.Archive.Tar as Tar
 import qualified Codec.Compression.GZip as GZip
 import Conduit
+import Control.Exception (try)
 import Control.Monad
 import qualified Data.ByteString.Lazy as LB
 import qualified Data.Conduit.Combinators as C
@@ -23,7 +25,9 @@ import qualified Data.Text as T
 import Data.Time
 import Distribution.PackageDescription
 import Distribution.Pretty (prettyShow)
+import Distribution.Simple.Errors (CabalException)
 import Distribution.Simple.PackageDescription as Cabal
+import Distribution.Simple.Utils (VerboseException)
 import Distribution.Utils.ShortText as Cabal (fromShortText)
 import Distribution.Verbosity as Cabal
 import GHC.Generics (Generic)
@@ -58,11 +62,12 @@ someFunc = do
             .| C.concatMapM (fmap snd . listDir)
             -- .| C.concatMapM (fmap (take 1) . fmap snd . listDir) -- Only the first cabal file
             .| C.filter ((".cabal" `isSuffixOf`) . fromAbsFile)
-            .| C.concurrentMapM_numCaps 64 (liftIO . readPackageInfo)
+            .| C.concurrentMapM_numCaps 64 (liftIO . tryReadPackageInfo)
+            .| C.concat
             .| toCsv Csv.defaultEncodeOptions
             .| C.stdout
 
-progressConduit :: MonadIO m => ConduitT [o] o m ()
+progressConduit :: (MonadIO m) => ConduitT [o] o m ()
 progressConduit = awaitForever $ \vals -> do
   let total = length vals
   forM_ (zip [1 ..] vals) $ \(num, val) -> do
@@ -81,6 +86,15 @@ instance ToRecord PackageInfo
 
 instance ToField UTCTime where
   toField = toField . formatTime defaultTimeLocale "%F %T"
+
+tryReadPackageInfo :: Path Abs File -> IO [PackageInfo]
+tryReadPackageInfo cabalFile = do
+  result <- try (readPackageInfo cabalFile)
+  case result of
+    Left (_ :: VerboseException CabalException) -> do
+      hPutStrLn stderr $ "Warning: failed to parse " ++ fromAbsFile cabalFile
+      pure []
+    Right info -> pure [info]
 
 readPackageInfo :: Path Abs File -> IO PackageInfo
 readPackageInfo cabalFile = do

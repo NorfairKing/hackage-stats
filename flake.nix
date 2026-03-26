@@ -1,7 +1,7 @@
 {
   description = "hackage-stats-collector";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-24.11";
+    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-25.11";
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
   };
 
@@ -17,11 +17,10 @@
         overlays = [ (import ./nix/overlay.nix) ];
       };
       pkgs = pkgsFor nixpkgs;
-
       indexTarGz = builtins.fetchurl "hackage.haskell.org/packages/index.tar.gz";
       # indexTarGz = pkgs.fetchurl {
       #   url = "hackage.haskell.org/packages/index.tar.gz";
-      #   sha256 = "sha256-SkDUpo6sn1ytq+8kFrshA+WHOyz4xzA7CBXH/yRyDW4=";
+      #   sha256 = "sha256-Rzv74XZ7j3eLuJdlzo9LuJDsMJise6KNCziMtA+MeJI=";
       # };
       collector = pkgs.hackage-stats-collector;
       csv = pkgs.runCommand "hackage-stats.csv" { } ''
