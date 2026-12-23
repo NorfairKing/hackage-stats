@@ -1,7 +1,7 @@
 {
   description = "hackage-stats-collector";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-26.11";
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
   };
 
@@ -79,6 +79,7 @@
         withHoogle = true;
         doBenchmark = true;
         buildInputs = (with pkgs; [
+          cabal-install
           zlib
           pythonEnv
         ]) ++ (with pre-commit-hooks.packages.${system};

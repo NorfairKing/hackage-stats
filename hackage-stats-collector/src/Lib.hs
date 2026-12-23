@@ -28,6 +28,7 @@ import Distribution.Pretty (prettyShow)
 import Distribution.Simple.Errors (CabalException)
 import Distribution.Simple.PackageDescription as Cabal
 import Distribution.Simple.Utils (VerboseException)
+import Distribution.Utils.Path as Cabal (makeSymbolicPath)
 import Distribution.Utils.ShortText as Cabal (fromShortText)
 import Distribution.Verbosity as Cabal
 import GHC.Generics (Generic)
@@ -98,7 +99,7 @@ tryReadPackageInfo cabalFile = do
 
 readPackageInfo :: Path Abs File -> IO PackageInfo
 readPackageInfo cabalFile = do
-  gpd <- Cabal.readGenericPackageDescription Cabal.silent (fromAbsFile cabalFile)
+  gpd <- Cabal.readGenericPackageDescription Cabal.silent Nothing (Cabal.makeSymbolicPath (fromAbsFile cabalFile))
   let pd = packageDescription gpd
   let pid = package pd
   let packageInfoName = unPackageName $ pkgName pid
