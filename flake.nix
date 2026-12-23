@@ -17,9 +17,9 @@
         overlays = [ (import ./nix/overlay.nix) ];
       };
       pkgs = pkgsFor nixpkgs;
-      indexTarGz = builtins.fetchurl "hackage.haskell.org/packages/index.tar.gz";
+      indexTarGz = builtins.fetchurl "https://hackage.haskell.org/packages/index.tar.gz";
       # indexTarGz = pkgs.fetchurl {
-      #   url = "hackage.haskell.org/packages/index.tar.gz";
+      #   url = "https://hackage.haskell.org/packages/index.tar.gz";
       #   sha256 = "sha256-Rzv74XZ7j3eLuJdlzo9LuJDsMJise6KNCziMtA+MeJI=";
       # };
       collector = pkgs.hackage-stats-collector;
